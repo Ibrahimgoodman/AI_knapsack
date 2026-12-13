@@ -1,4 +1,4 @@
-"""A beginner-friendly Genetic Algorithm for both knapsack variants."""
+"""Genetic algorithm for 0-1 and unbounded knapsack."""
 
 import random
 import time
@@ -14,13 +14,13 @@ from knapsack import (
 
 
 def tournament(population, values, generator, size=3):
-    """Choose the best chromosome from a small random group."""
+    """Pick the highest-value chromosome from a random group."""
     contestants = generator.sample(population, min(size, len(population)))
     return max(contestants, key=lambda solution: calculate_value(solution, values))[:]
 
 
 def crossover(parent_one, parent_two, generator):
-    """Swap the parts after one random point."""
+    """Swap the parts of two solutions after a random point."""
     if len(parent_one) < 2:
         return parent_one[:], parent_two[:]
 
@@ -31,7 +31,7 @@ def crossover(parent_one, parent_two, generator):
 
 
 def mutate(solution, variant, weights, values, capacity, rate, generator):
-    """Flip bits for 0-1, or increase/decrease counts for unbounded."""
+    """Change selected genes, then fix the solution if it is too heavy."""
     changed = solution[:]
 
     for item in range(len(changed)):
@@ -50,7 +50,7 @@ def run_ga(weights, values, capacity, variant="0-1", population_size=40,
             generations=60, crossover_rate=0.85, mutation_rate=0.08,
             elite_count=2, tournament_size=3, initialization="random",
             patience=None, seed=1):
-    """Run GA and return its best solution and a value history."""
+    """Run the genetic algorithm and return its best result."""
     if variant not in ("0-1", "unbounded"):
         raise ValueError("variant must be '0-1' or 'unbounded'")
     if population_size < 2:
